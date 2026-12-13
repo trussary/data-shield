@@ -1,0 +1,5 @@
+e2e
+e2e-results
+playwright.config.ts
+E2E_BUG_REPORT.md
+.DS_Store

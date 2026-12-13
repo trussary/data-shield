@@ -1,0 +1,353 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-be-vietnam), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-noto-serif), "Times New Roman", Georgia, serif;
+  --color-canvas: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-hairline: #e5e5e2;
+  --color-obsidian: #121316;
+  --color-obsidian-muted: #4b5059;
+  --color-obsidian-subtle: #737882;
+  --color-crimson: #dc2626;
+  --color-crimson-soft: #fef2f2;
+  --color-amber-soft: #fffbeb;
+  --color-emerald-soft: #ecfdf5;
+}
+
+:root {
+  /* Surfaces */
+  --ds-canvas: #f2f5fa;
+  --ds-surface: #ffffff;
+  --ds-surface-muted: #f8fafc;
+  --ds-paper: #ffffff;
+
+  /* Ink */
+  --ds-ink: #0b1220;
+  --ds-ink-soft: #1e293b;
+  --ds-muted: #64748b;
+  --ds-faint: #94a3b8;
+
+  /* Lines */
+  --ds-line: #e3e9f2;
+  --ds-line-strong: #cbd5e1;
+
+  /* Brand + semantics */
+  --ds-accent: #2563eb;
+  --ds-accent-strong: #1d4ed8;
+  --ds-accent-soft: #eff6ff;
+  --ds-crimson: #e11d48;
+  --ds-emerald: #059669;
+  --ds-amber: #d97706;
+
+  /* Navigation rail */
+  --ds-rail: #0b1220;
+  --ds-rail-raised: #131d31;
+  --ds-rail-line: rgba(255, 255, 255, 0.09);
+
+  /* Elevation */
+  --ds-shadow-card: 0 1px 2px rgba(11, 18, 32, 0.04), 0 10px 24px -20px rgba(11, 18, 32, 0.28);
+  --ds-shadow-float: 0 18px 40px -24px rgba(11, 18, 32, 0.35);
+}
+
+html,
+body {
+  background-color: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image: radial-gradient(1200px 600px at 70% -10%, #e8effb 0%, transparent 60%);
+  background-repeat: no-repeat;
+}
+
+::selection {
+  background-color: rgba(37, 99, 235, 0.16);
+  color: #1e3a8a;
+}
+
+/* ------------------------------------------------------------------ */
+/* Design primitives                                                   */
+/* ------------------------------------------------------------------ */
+.ds-panel {
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 18px;
+  box-shadow: var(--ds-shadow-card);
+}
+
+.ds-panel-muted {
+  background-color: var(--ds-surface-muted);
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+}
+
+.ds-panel-interactive {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.ds-panel-interactive:hover {
+  border-color: #b9cdf5;
+  box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 16px 32px -24px rgba(37, 99, 235, 0.5);
+  transform: translateY(-1px);
+}
+
+.ds-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+}
+
+.ds-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ds-muted);
+}
+
+.ds-display {
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  color: var(--ds-ink);
+}
+
+.ds-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ds-hairline {
+  height: 1px;
+  background-color: var(--ds-line);
+}
+
+.ds-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ds-ink);
+}
+
+/* Official Vietnamese Government Dossier A4 Surface */
+.dossier-paper {
+  background-color: var(--ds-paper);
+  font-family: "Times New Roman", var(--font-noto-serif), Georgia, serif;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 28px -12px rgba(37, 99, 235, 0.1),
+    inset 0 0 0 1px rgba(148, 163, 184, 0.24);
+}
+
+/* Thin, quiet scrollbars inside the rail and long lists */
+.ds-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+.ds-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ds-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+}
+.ds-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Native <dialog> modal best practices */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+}
+
+dialog::backdrop {
+  background-color: rgba(11, 18, 32, 0.4);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible focus outlines */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Subtle SVG flow dash animation */
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-flow-animated {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.4s linear infinite;
+}
+
+@keyframes dsRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ds-rise {
+  animation: dsRise 320ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-flow-animated {
+    animation: none;
+  }
+  .ds-rise {
+    animation: none;
+  }
+  .ds-panel-interactive:hover {
+    transform: none;
+  }
+}
+
+/* ================================================================== */
+/* Merged module utilities (WebScan, ConsentVault, DSAR, PII, DPA)    */
+/* ================================================================== */
+.bg-tech-grid {
+  background-color: #f6f6f4;
+  background-image:
+    linear-gradient(to right, rgba(18, 19, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 19, 22, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bg-precision-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+dialog.ws-dialog {
+  padding: 0;
+  border: 1px solid #e5e5e2;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #121316;
+  max-width: min(560px, calc(100vw - 24px));
+  width: 100%;
+  box-shadow: 0 20px 50px -12px rgba(18, 19, 22, 0.18);
+}
+
+dialog.ws-dialog.ws-dialog-xl {
+  max-width: min(920px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+}
+
+dialog.ws-dialog::backdrop {
+  background: rgba(18, 19, 22, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+details.ws-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.ws-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.ws-disclosure[open] .ws-chevron {
+  transform: rotate(180deg);
+}
+
+.cv-checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+}
+.cv-checkbox::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: transform 120ms ease;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background: #ffffff;
+}
+.cv-checkbox:checked {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+.cv-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.cv-switch {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  position: relative;
+  cursor: pointer;
+  transition: background 150ms ease;
+  flex-shrink: 0;
+}
+.cv-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform 150ms ease;
+}
+.cv-switch:checked {
+  background: #0f766e;
+}
+.cv-switch:checked::before {
+  transform: translateX(16px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes receiptFlash {
+  0% { background-color: rgba(16, 185, 129, 0.22); }
+  100% { background-color: transparent; }
+}
+.animate-receipt-flash {
+  animation: receiptFlash 1.2s ease-out;
+}
+.animate-ticket-arrival {
+  animation: dsRise 320ms ease-out both;
+}

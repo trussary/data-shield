@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+tsconfig.tsbuildinfo
+
+# Vercel & Environment
+.vercel
+.env*
+
+# E2E & Simulation artifacts
+e2e-results/
+playwright-report/
+test-results/
+.team-lead/*/artifacts/
+.sim-sessions/
+
+# OS & Editor
+.DS_Store
+*.log
