@@ -27,6 +27,7 @@ import { ConsentVaultModule } from "@/components/modules/ConsentVaultModule";
 import { DsarDeskModule, DsarTicket } from "@/components/modules/DsarDeskModule";
 import { PiiShieldModule } from "@/components/modules/PiiShieldModule";
 import { DpaContractModule } from "@/components/modules/DpaContractModule";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
 import { AppSidebar } from "@/components/AppSidebar";
 import { MODULE_META } from "@/components/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -202,6 +203,13 @@ export function DataShieldApp() {
 
   const isPaywallLocked = simulatePaywall && !paidUnlocked;
   const moduleMeta = MODULE_META[activeModule];
+  const usesUnifiedShell =
+    activeModule === "webscan" ||
+    activeModule === "dpia" ||
+    activeModule === "contract" ||
+    activeModule === "consent" ||
+    activeModule === "dsar" ||
+    activeModule === "pii";
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -604,9 +612,15 @@ export function DataShieldApp() {
         {/* =============================================================== */}
         {/* MAIN                                                             */}
         {/* =============================================================== */}
-        <main className="mx-auto w-full max-w-[1440px] space-y-4 px-3 py-4 sm:px-6 sm:py-5">
-          {/* Page header for every module except the dashboard */}
-          {activeModule !== "overview" && (
+        <main
+          className={
+            usesUnifiedShell
+              ? "w-full"
+              : "mx-auto w-full max-w-[1440px] space-y-4 px-3 py-4 sm:px-6 sm:py-5"
+          }
+        >
+          {/* Standalone page header for Marketplace (Filing & Ops use ModuleWorkspaceShell) */}
+          {activeModule === "marketplace" && (
             <section className="ds-panel flex flex-wrap items-start justify-between gap-3 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-start gap-3">
                 <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#2563EB]">
@@ -648,31 +662,58 @@ export function DataShieldApp() {
               existingVendorIds={dossierState.selectedVendorIds}
               onSyncVendorsToDpia={handleSyncFromWebScan}
               onJumpToModule={goToModule}
+              statusBadges={renderHeaderStatus()}
             />
           )}
 
           {/* ------------------------- DPIA ----------------------------- */}
           {activeModule === "dpia" && (
-            <>
-              {evaluation.missingFields.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF7F8] px-3.5 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#9F1239]">
-                    <AlertTriangle className="h-3.5 w-3.5 text-[#E11D48]" />
-                    Cần bổ sung để đủ điều kiện nộp:
-                  </span>
-                  {evaluation.missingFields.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveStep(item.section)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#FECDD3] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#BE123C] transition-colors hover:bg-[#FFE4E6] cursor-pointer"
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
+            <ModuleWorkspaceShell
+              moduleId="dpia"
+              statusBadges={renderHeaderStatus()}
+              tabAriaLabel="Chế độ xem"
+              tabs={PREVIEW_TABS.map((tab) => ({
+                id: tab.id,
+                label:
+                  tab.id === "diagram"
+                    ? `${tab.label} (${evaluation.crossBorderVendors.length})`
+                    : tab.label,
+                icon: tab.icon,
+                badge:
+                  tab.id === "guide" && riskIssueCount > 0
+                    ? riskIssueCount
+                    : undefined,
+                badgeTone: tab.id === "guide" ? "alert" : "neutral",
+              }))}
+              activeTab={previewSubTab}
+              onTabChange={setPreviewSubTab}
+              tabActions={
+                <Button size="sm" variant="secondary" onClick={() => goToModule("marketplace")}>
+                  <Scale className="h-3.5 w-3.5" />
+                  <span>Gửi luật sư</span>
+                </Button>
+              }
+              banner={
+                evaluation.missingFields.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF7F8] px-3.5 py-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#9F1239]">
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#E11D48]" />
+                      Cần bổ sung để đủ điều kiện nộp:
+                    </span>
+                    {evaluation.missingFields.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveStep(item.section)}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#FECDD3] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#BE123C] transition-colors hover:bg-[#FFE4E6] cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : undefined
+              }
+            >
               <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
                 <div className="xl:col-span-5">
                   <QuestionnairePane
@@ -687,51 +728,7 @@ export function DataShieldApp() {
                   />
                 </div>
 
-                <div className="space-y-3 xl:sticky xl:top-[74px] xl:col-span-7">
-                  <div className="ds-panel flex flex-wrap items-center justify-between gap-2 px-2.5 py-2">
-                    <div
-                      className="ds-scroll -mx-0.5 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto rounded-xl bg-[#F1F5F9] p-1"
-                      role="tablist"
-                      aria-label="Chế độ xem"
-                    >
-                      {PREVIEW_TABS.map((tab) => {
-                        const Icon = tab.icon;
-                        const selected = previewSubTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={selected}
-                            onClick={() => setPreviewSubTab(tab.id)}
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer ${
-                              selected
-                                ? "bg-white text-[#1D4ED8] shadow-[0_1px_2px_rgba(11,18,32,0.08)]"
-                                : "text-[#5B6B84] hover:text-[#0B1220]"
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                            <span>
-                              {tab.id === "diagram"
-                                ? `${tab.label} (${evaluation.crossBorderVendors.length})`
-                                : tab.label}
-                            </span>
-                            {tab.id === "guide" && riskIssueCount > 0 && (
-                              <span className="rounded-full border border-[#FECDD3] bg-[#FFF1F2] px-1.5 text-[9.5px] font-bold tabular-nums text-[#E11D48]">
-                                {riskIssueCount}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <Button size="sm" variant="secondary" onClick={() => goToModule("marketplace")}>
-                      <Scale className="h-3.5 w-3.5" />
-                      <span>Gửi luật sư</span>
-                    </Button>
-                  </div>
-
+                <div className="space-y-3 xl:sticky xl:top-[116px] xl:col-span-7">
                   {previewSubTab === "diagram" ? (
                     <DataFlowDiagram state={dossierState} evaluation={evaluation} />
                   ) : previewSubTab === "guide" ? (
@@ -766,7 +763,7 @@ export function DataShieldApp() {
                   )}
                 </div>
               </div>
-            </>
+            </ModuleWorkspaceShell>
           )}
 
           {/* ------------------------- CONSENT -------------------------- */}
@@ -780,6 +777,7 @@ export function DataShieldApp() {
                 showToast(`Đã ghi nhận biên nhận ${rec.id} (SHA-256)`);
               }}
               onSyncMeasureToDpia={handleAddSecurityMeasure}
+              statusBadges={renderHeaderStatus()}
             />
           )}
 
@@ -795,6 +793,7 @@ export function DataShieldApp() {
                 )
               }
               onNotify={showToast}
+              statusBadges={renderHeaderStatus()}
             />
           )}
 
@@ -804,6 +803,7 @@ export function DataShieldApp() {
               evaluation={evaluation}
               onSyncMeasureToDpia={handleAddSecurityMeasure}
               onNotify={showToast}
+              statusBadges={renderHeaderStatus()}
             />
           )}
 
@@ -813,6 +813,7 @@ export function DataShieldApp() {
               evaluation={evaluation}
               onSyncMeasureToDpia={handleAddSecurityMeasure}
               onNotify={showToast}
+              statusBadges={renderHeaderStatus()}
             />
           )}
 

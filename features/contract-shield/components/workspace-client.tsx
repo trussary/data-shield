@@ -85,7 +85,7 @@ type WorkspaceMode = 'scanner' | 'compare' | 'templates';
 type MobileTab = 'hotspots' | 'paper' | 'compare' | 'templates';
 type HotspotFilter = 'all' | 'danger' | 'unfixed' | 'patched';
 
-export function WorkspaceClient() {
+export function WorkspaceClient({ embedded = false }: { embedded?: boolean } = {}) {
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('scanner');
   const [mobileTab, setMobileTab] = useState<MobileTab>('hotspots');
   const [contracts, setContracts] = useState<ContractDocument[]>([]);
@@ -773,7 +773,13 @@ export function WorkspaceClient() {
   const showTemplatesDesktop = workspaceMode === 'templates';
 
   return (
-    <div className="rounded-2xl border border-[#E3E9F2] bg-[#F6F5F0] text-slate-800 flex flex-col overflow-hidden pb-12 lg:pb-0">
+    <div
+      className={
+        embedded
+          ? "text-slate-800 flex flex-col pb-12 lg:pb-0"
+          : "rounded-2xl border border-[#E3E9F2] bg-[#F6F5F0] text-slate-800 flex flex-col overflow-hidden pb-12 lg:pb-0"
+      }
+    >
       {/* CALM TOAST */}
       {toast && (
         <div
@@ -789,20 +795,28 @@ export function WorkspaceClient() {
       {/* =====================================================================
           CALM DAYLIGHT TOPBAR
       ===================================================================== */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90">
+      <header
+        className={`${
+          embedded ? "relative" : "sticky top-0"
+        } z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90`}
+      >
         <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Shield className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 truncate leading-tight">
-                HopDongShield <span className="text-emerald-600">AI</span>
-              </div>
-              <div className="text-[10px] font-semibold text-slate-500 hidden sm:block leading-tight">
-                Soi bẫy hợp đồng &amp; sửa trực tiếp chuẩn ký
-              </div>
-            </div>
+            {!embedded && (
+              <>
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Shield className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 truncate leading-tight">
+                    HopDongShield <span className="text-emerald-600">AI</span>
+                  </div>
+                  <div className="text-[10px] font-semibold text-slate-500 hidden sm:block leading-tight">
+                    Soi bẫy hợp đồng &amp; sửa trực tiếp chuẩn ký
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Desktop Workspace Switcher */}
             <div className="hidden lg:inline-flex items-center bg-stone-100 border border-stone-200 rounded-xl p-0.5 ml-3">
@@ -1334,20 +1348,22 @@ export function WorkspaceClient() {
       )}
 
       {/* LEGALTECH DISCLAIMER FOOTER */}
-      <footer className="border-t border-stone-200 bg-white/80 mt-auto">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <p className="text-center sm:text-left leading-relaxed">
-            <strong className="text-slate-700">HopDongShield AI</strong> — Công cụ AI hỗ trợ rà soát
-            rủi ro &amp; gợi ý đàm phán tham khảo theo pháp luật Việt Nam hiện hành, không thay thế
-            văn bản tư vấn pháp lý chính thức của tổ chức hành nghề luật sư.
-          </p>
-          <div className="flex items-center gap-3 shrink-0">
-            <Link href="/admin-queue" className="hover:text-slate-900 font-semibold">
-              Admin Queue
-            </Link>
+      {!embedded && (
+        <footer className="border-t border-stone-200 bg-white/80 mt-auto">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p className="text-center sm:text-left leading-relaxed">
+              <strong className="text-slate-700">HopDongShield AI</strong> — Công cụ AI hỗ trợ rà soát
+              rủi ro &amp; gợi ý đàm phán tham khảo theo pháp luật Việt Nam hiện hành, không thay thế
+              văn bản tư vấn pháp lý chính thức của tổ chức hành nghề luật sư.
+            </p>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link href="/admin-queue" className="hover:text-slate-900 font-semibold">
+                Admin Queue
+              </Link>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* =====================================================================
           MOBILE BOTTOM NAVIGATION BAR

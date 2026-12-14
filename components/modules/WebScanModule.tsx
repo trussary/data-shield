@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
+import { WebScanWorkspace } from "@/features/webscan/components/WebScanWorkspace";
+import { getPresetReport } from "@/features/webscan/lib/pdpd-rules-2026";
 import {
   AlertCircle,
   AlertTriangle,
@@ -57,6 +60,7 @@ interface WebScanModuleProps {
   existingVendorIds: string[];
   onSyncVendorsToDpia: (vendorIds: string[], scannedDomain: string) => void;
   onJumpToModule: (mod: "dpia" | "consent") => void;
+  statusBadges?: React.ReactNode;
 }
 
 const DEMO_SCAN_RESULT: WebScanResult = {
@@ -156,11 +160,14 @@ export function WebScanModule({
   existingVendorIds,
   onSyncVendorsToDpia,
   onJumpToModule,
+  statusBadges,
 }: WebScanModuleProps) {
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<WebScanResult>(DEMO_SCAN_RESULT);
+  const [tab, setTab] = useState<"overview" | "workspace">("overview");
+  const initialWebScanReport = useMemo(() => getPresetReport("ecommerce"), []);
 
   const handleRunScan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,50 +209,54 @@ export function WebScanModule({
   const scoreTone = result.score >= 80 ? "emerald" : result.score >= 55 ? "amber" : "crimson";
 
   return (
-    <div className="space-y-4">
-      {/* ------------------------------------------------------------------ */}
-      {/* Summary                                                            */}
-      {/* ------------------------------------------------------------------ */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Điểm tuân thủ",
-            value: `${result.score}/100`,
-            meta: parsedHost,
-            alert: result.score < 55,
-          },
-          {
-            label: "Dịch vụ phát hiện",
-            value: `${result.matches.length}`,
-            meta: `${result.telemetry.crossBorderCount} cần TIA`,
-            alert: result.telemetry.crossBorderCount > 0,
-          },
-          {
-            label: "Vi phạm nghiêm trọng",
-            value: `${criticalCount}`,
-            meta: `${result.findings.length} phát hiện tổng cộng`,
-            alert: criticalCount > 0,
-          },
-          {
-            label: "Dịch vụ mới",
-            value: `${newVendorCount}`,
-            meta: "Chưa có trong hồ sơ",
-            alert: newVendorCount > 0,
-          },
-        ].map((item) => (
-          <div key={item.label} className="ds-panel px-3.5 py-3">
-            <div className="text-[10.5px] font-medium text-[#94A3B8]">{item.label}</div>
-            <div
-              className={`ds-num mt-1 text-[17px] font-semibold leading-none ${
-                item.alert ? "text-[#E11D48]" : "text-[#0B1220]"
-              }`}
-            >
-              {item.value}
-            </div>
-            <div className="mt-1.5 truncate text-[10.5px] text-[#5B6B84]">{item.meta}</div>
-          </div>
-        ))}
-      </div>
+    <ModuleWorkspaceShell
+      moduleId="webscan"
+      statusBadges={statusBadges}
+      tabAriaLabel="Các màn hình quét website"
+      tabs={[
+        { id: "overview", label: "Tổng quan" },
+        { id: "workspace", label: "Rà soát website đầy đủ" },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      metrics={
+        tab === "overview"
+          ? [
+              {
+                label: "Điểm tuân thủ",
+                value: `${result.score}/100`,
+                meta: parsedHost,
+                alert: result.score < 55,
+                ok: result.score >= 80,
+              },
+              {
+                label: "Dịch vụ phát hiện",
+                value: `${result.matches.length}`,
+                meta: `${result.telemetry.crossBorderCount} cần TIA`,
+                alert: result.telemetry.crossBorderCount > 0,
+              },
+              {
+                label: "Vi phạm nghiêm trọng",
+                value: `${criticalCount}`,
+                meta: `${result.findings.length} phát hiện tổng cộng`,
+                alert: criticalCount > 0,
+                ok: criticalCount === 0,
+              },
+              {
+                label: "Dịch vụ mới",
+                value: `${newVendorCount}`,
+                meta: "Chưa có trong hồ sơ",
+                alert: newVendorCount > 0,
+                ok: newVendorCount === 0,
+              },
+            ]
+          : undefined
+      }
+    >
+      {tab === "workspace" ? (
+        <WebScanWorkspace initialReport={initialWebScanReport} embedded />
+      ) : (
+      <>
 
       {/* ------------------------------------------------------------------ */}
       {/* Scanner                                                            */}
@@ -500,6 +511,8 @@ export function WebScanModule({
           và không lưu bản sao nội dung website.
         </span>
       </div>
-    </div>
+      </>
+      )}
+    </ModuleWorkspaceShell>
   );
 }

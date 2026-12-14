@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { DossierState } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
+import { DsarWorkspace } from "@/features/dsar/components/DsarWorkspace";
 import {
   CheckCircle2,
   Clock,
@@ -47,6 +49,7 @@ interface DsarDeskModuleProps {
   onCreateTicket: (ticket: DsarTicket) => void;
   onUpdateTicketStatus: (id: string, status: DsarTicket["status"]) => void;
   onNotify?: (msg: string) => void;
+  statusBadges?: React.ReactNode;
 }
 
 export function DsarDeskModule({
@@ -55,8 +58,10 @@ export function DsarDeskModule({
   onCreateTicket,
   onUpdateTicketStatus,
   onNotify,
+  statusBadges,
 }: DsarDeskModuleProps) {
   const [view, setView] = useState<"desk" | "portal">("desk");
+  const [tab, setTab] = useState<"overview" | "workspace" | "hub" | "dpo">("overview");
   const [reqName, setReqName] = useState("");
   const [reqEmail, setReqEmail] = useState("");
   const [reqType, setReqType] = useState<DsarRequestType>("delete");
@@ -125,50 +130,55 @@ export function DsarDeskModule({
   };
 
   return (
-    <div className="space-y-4">
-      {/* ---------------------------------------------------------------- */}
-      {/* SLA summary                                                       */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Yêu cầu đang mở",
-            value: `${openCount}`,
-            meta: "Cần xử lý trong 48h",
-            alert: openCount > 0,
-          },
-          {
-            label: "Sắp hết hạn",
-            value: `${dueSoonCount}`,
-            meta: "Còn ≤ 12 giờ",
-            alert: dueSoonCount > 0,
-          },
-          {
-            label: "Đã hoàn tất",
-            value: `${completedCount}`,
-            meta: "Có biên bản xác nhận",
-            ok: true,
-          },
-          {
-            label: "Cam kết SLA",
-            value: "48 giờ",
-            meta: "Luật 91/2025/QH15",
-            ok: true,
-          },
-        ].map((item) => (
-          <div key={item.label} className="ds-panel px-3.5 py-3">
-            <div className="text-[10.5px] font-medium text-[#94A3B8]">{item.label}</div>
-            <div
-              className={`ds-num mt-1 text-[17px] font-semibold leading-none ${
-                item.alert ? "text-[#E11D48]" : "text-[#0B1220]"
-              }`}
-            >
-              {item.value}
-            </div>
-            <div className="mt-1.5 truncate text-[10.5px] text-[#5B6B84]">{item.meta}</div>
-          </div>
-        ))}
-      </div>
+    <ModuleWorkspaceShell
+      moduleId="dsar"
+      statusBadges={statusBadges}
+      tabAriaLabel="Các màn hình xử lý yêu cầu dữ liệu"
+      tabs={[
+        { id: "overview", label: "Tổng quan" },
+        { id: "workspace", label: "SLA Desk 48h", badge: openCount > 0 ? `${openCount}` : undefined },
+        { id: "hub", label: "Kết nối & hồ sơ" },
+        { id: "dpo", label: "DPO & giá" },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      metrics={
+        tab === "overview"
+          ? [
+              {
+                label: "Yêu cầu đang mở",
+                value: `${openCount}`,
+                meta: "Cần xử lý trong 48h",
+                alert: openCount > 0,
+                ok: openCount === 0,
+              },
+              {
+                label: "Sắp hết hạn",
+                value: `${dueSoonCount}`,
+                meta: "Còn ≤ 12 giờ",
+                alert: dueSoonCount > 0,
+                ok: dueSoonCount === 0,
+              },
+              {
+                label: "Đã hoàn tất",
+                value: `${completedCount}`,
+                meta: "Có biên bản xác nhận",
+                ok: true,
+              },
+              {
+                label: "Cam kết SLA",
+                value: "48 giờ",
+                meta: "Luật 91/2025/QH15",
+                ok: true,
+              },
+            ]
+          : undefined
+      }
+    >
+      {tab !== "overview" ? (
+        <DsarWorkspace embedded activeTab={tab} onTabChange={setTab} />
+      ) : (
+      <>
 
       <section className="ds-panel">
         {/* Toolbar */}
@@ -448,6 +458,8 @@ export function DsarDeskModule({
           </form>
         )}
       </section>
-    </div>
+      </>
+      )}
+    </ModuleWorkspaceShell>
   );
 }

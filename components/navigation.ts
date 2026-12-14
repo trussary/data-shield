@@ -109,9 +109,18 @@ export const MODULE_META: Record<PlatformModuleId, ModuleMeta> = {
   },
 };
 
-export const NAV_GROUPS: { id: string; label: string; items: PlatformModuleId[] }[] = [
+export type NavGroupId = "exec" | "filing" | "ops" | "expert";
+
+export const NAV_GROUPS: { id: NavGroupId; label: string; items: PlatformModuleId[] }[] = [
   { id: "exec", label: "Điều hành", items: ["overview"] },
   { id: "filing", label: "Hồ sơ & pháp lý", items: ["webscan", "dpia", "contract"] },
   { id: "ops", label: "Vận hành dữ liệu", items: ["consent", "dsar", "pii"] },
   { id: "expert", label: "Chuyên gia", items: ["marketplace"] },
 ];
+
+export function getNavGroupForModule(
+  id: PlatformModuleId
+): { id: NavGroupId; label: string } | undefined {
+  const group = NAV_GROUPS.find((g) => g.items.includes(id));
+  return group ? { id: group.id, label: group.label } : undefined;
+}

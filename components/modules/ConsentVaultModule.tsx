@@ -11,6 +11,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
+import {
+  ConsentVaultApp,
+  type ActiveTab as ConsentTab,
+} from "@/features/consent-vault/components/ConsentVaultApp";
 import {
   CheckCircle2,
   Fingerprint,
@@ -27,6 +32,7 @@ interface ConsentVaultModuleProps {
   records: ConsentLedgerRecord[];
   onAppendRecord: (record: ConsentLedgerRecord) => void;
   onSyncMeasureToDpia: (measure: string) => void;
+  statusBadges?: React.ReactNode;
 }
 
 const ACTION_LABELS: Record<ConsentLedgerRecord["action"], string> = {
@@ -42,6 +48,7 @@ export function ConsentVaultModule({
   records,
   onAppendRecord,
   onSyncMeasureToDpia,
+  statusBadges,
 }: ConsentVaultModuleProps) {
   const [subjectRef, setSubjectRef] = useState("khachhang@congty.vn");
   const [allowAnalytics, setAllowAnalytics] = useState(false);
@@ -99,52 +106,62 @@ export function ConsentVaultModule({
     setChainValid(ok);
   };
 
+  const [tab, setTab] = useState<"overview" | ConsentTab>("overview");
+
+  const tabs: { id: "overview" | ConsentTab; label: string; badge?: string }[] = [
+    { id: "overview", label: "Tổng quan" },
+    { id: "studio", label: "Studio & SDK" },
+    { id: "scanner", label: "Kiểm toán & DPIA" },
+    { id: "lifecycle", label: "Phiên bản & phân tích" },
+    { id: "vault", label: "Sổ cái bằng chứng", badge: `${records.length}` },
+    { id: "dsr", label: "Quyền chủ thể & SLA" },
+    { id: "pricing", label: "Giá & VietQR" },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* ---------------------------------------------------------------- */}
-      {/* Evidence summary                                                  */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Biên nhận đã ký",
-            value: `${records.length}`,
-            meta: "Không thể sửa đổi",
-            ok: records.length > 0,
-          },
-          {
-            label: "Chuỗi SHA-256",
-            value: chainValid === null ? "Chưa kiểm" : chainValid ? "Toàn vẹn" : "Có sai lệch",
-            meta: chainValid === null ? "Bấm kiểm chứng bên dưới" : `${records.length} bản ghi`,
-            ok: chainValid === true,
-            alert: chainValid === false,
-          },
-          {
-            label: "Mục đích đang bật",
-            value: `${grantedPurposeCount}/${purposesTemplate.length}`,
-            meta: "Theo lựa chọn hiện tại",
-            ok: true,
-          },
-          {
-            label: "Rút lại đồng ý",
-            value: `${revokedCount}`,
-            meta: "Đã ghi nhận đầy đủ",
-            ok: revokedCount === 0,
-          },
-        ].map((item) => (
-          <div key={item.label} className="ds-panel px-3.5 py-3">
-            <div className="text-[10.5px] font-medium text-[#94A3B8]">{item.label}</div>
-            <div
-              className={`ds-num mt-1 text-[17px] font-semibold leading-none ${
-                item.alert ? "text-[#E11D48]" : "text-[#0B1220]"
-              }`}
-            >
-              {item.value}
-            </div>
-            <div className="mt-1.5 truncate text-[10.5px] text-[#5B6B84]">{item.meta}</div>
-          </div>
-        ))}
-      </div>
+    <ModuleWorkspaceShell
+      moduleId="consent"
+      statusBadges={statusBadges}
+      tabAriaLabel="Các màn hình Sổ cái đồng ý"
+      tabs={tabs}
+      activeTab={tab}
+      onTabChange={setTab}
+      metrics={
+        tab === "overview"
+          ? [
+              {
+                label: "Biên nhận đã ký",
+                value: `${records.length}`,
+                meta: "Không thể sửa đổi",
+                ok: records.length > 0,
+              },
+              {
+                label: "Chuỗi SHA-256",
+                value: chainValid === null ? "Chưa kiểm" : chainValid ? "Toàn vẹn" : "Có sai lệch",
+                meta: chainValid === null ? "Bấm kiểm chứng bên dưới" : `${records.length} bản ghi`,
+                ok: chainValid === true,
+                alert: chainValid === false,
+              },
+              {
+                label: "Mục đích đang bật",
+                value: `${grantedPurposeCount}/${purposesTemplate.length}`,
+                meta: "Theo lựa chọn hiện tại",
+                ok: true,
+              },
+              {
+                label: "Rút lại đồng ý",
+                value: `${revokedCount}`,
+                meta: "Đã ghi nhận đầy đủ",
+                ok: revokedCount === 0,
+              },
+            ]
+          : undefined
+      }
+    >
+      {tab !== "overview" ? (
+        <ConsentVaultApp embedded activeTab={tab} onTabChange={setTab} />
+      ) : (
+      <>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         {/* -------------------------------------------------------------- */}
@@ -409,6 +426,8 @@ export function ConsentVaultModule({
           </div>
         </section>
       </div>
-    </div>
+      </>
+      )}
+    </ModuleWorkspaceShell>
   );
 }

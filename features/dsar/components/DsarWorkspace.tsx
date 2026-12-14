@@ -229,9 +229,67 @@ function DsarWorkspaceInner({
           })}
         </div>
       </div>
+        </>
+      )}
+
+      {embedded && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div
+            aria-label="Chọn ngành mẫu"
+            className="flex items-center gap-1 rounded-lg bg-[#F1F5F9] p-0.5"
+          >
+            {SCENARIO_LIST.map((item) => {
+              const active = item.id === scenarioId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setScenarioId(item.id)}
+                  title={item.fullTitle}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
+                    active
+                      ? "bg-white font-semibold text-[#0284C7] shadow-xs"
+                      : "text-[#64748B] hover:text-[#0F172A]"
+                  }`}
+                >
+                  {SCENARIO_PILL_LABELS[item.id]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBrandModalOpen(true)}
+              className="inline-flex max-w-[220px] items-center gap-1.5 rounded-lg border border-[#E6EAF0] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-[#F8FAFC] cursor-pointer"
+              title="Đổi tên doanh nghiệp trong 5 giây"
+            >
+              <span className="truncate">{brand.brandName}</span>
+              <Pencil className="h-3 w-3 shrink-0 text-[#94A3B8]" />
+            </button>
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50/80 px-2.5 py-1.5 text-[10.5px] font-medium text-[#059669]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  syncStatus === "syncing"
+                    ? "animate-pulse bg-amber-500"
+                    : "bg-[#059669]"
+                }`}
+              />
+              Live
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-24 lg:pb-10">
+      <main
+        className={
+          embedded
+            ? "w-full pb-16 lg:pb-0"
+            : "flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-24 lg:pb-10"
+        }
+      >
         {standaloneMode === "portal" ? (
           <div className="max-w-md mx-auto">
             <CustomerPortalView
@@ -393,12 +451,23 @@ function DsarWorkspaceInner({
 
 export function DsarWorkspace({
   standaloneMode = null,
+  embedded = false,
+  activeTab,
+  onTabChange,
 }: {
   standaloneMode?: "portal" | "desk" | null;
+  embedded?: boolean;
+  activeTab?: "workspace" | "hub" | "dpo";
+  onTabChange?: (tab: "workspace" | "hub" | "dpo") => void;
 }) {
   return (
     <DsarProvider>
-      <DsarWorkspaceInner standaloneMode={standaloneMode} />
+      <DsarWorkspaceInner
+        standaloneMode={standaloneMode}
+        embedded={embedded}
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+      />
     </DsarProvider>
   );
 }

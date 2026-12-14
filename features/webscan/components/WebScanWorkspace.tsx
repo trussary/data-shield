@@ -48,6 +48,8 @@ import { ScanHistoryDrawer } from "@/features/webscan/components/scanner/ScanHis
 
 interface WebScanWorkspaceProps {
   initialReport: ScanReport;
+  /** Render only the working area (no own brand header / footer). */
+  embedded?: boolean;
 }
 
 function buildPolicyConfigFromReport(
@@ -105,7 +107,7 @@ function buildPolicyConfigFromReport(
   };
 }
 
-export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
+export function WebScanWorkspace({ initialReport, embedded = false }: WebScanWorkspaceProps) {
   const [report, setReport] = useState<ScanReport>(initialReport);
   const [urlInput, setUrlInput] = useState<string>(initialReport.domain);
   const [deepScan, setDeepScan] = useState<boolean>(true);
@@ -285,11 +287,18 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
   ];
 
   return (
-    <div className="rounded-2xl border border-[#E3E9F2] bg-canvas text-obsidian overflow-hidden">
+    <div
+      className={
+        embedded
+          ? "text-obsidian"
+          : "rounded-2xl border border-[#E3E9F2] bg-canvas text-obsidian overflow-hidden"
+      }
+    >
       {/* Subtle Technical Grid Header */}
-      <header className="bg-tech-grid border-b border-hairline">
+      <header className={embedded ? "" : "bg-tech-grid border-b border-hairline"}>
         {/* Top Utility Navigation Bar */}
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          {!embedded && (
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-obsidian text-white">
               <Shield className="h-4 w-4" aria-hidden="true" />
@@ -308,6 +317,7 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
               </div>
             </div>
           </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Scan History & Side-by-Side Comparison CTA */}
@@ -376,9 +386,11 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
         <div className="mx-auto max-w-6xl px-4 pb-5 pt-2 sm:px-6">
           <div className="rounded-lg border border-hairline bg-surface p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-base font-semibold tracking-tight text-obsidian sm:text-lg">
-                Quét Tuân Thủ Dữ Liệu Cá Nhân Website &amp; Ứng Dụng
-              </h1>
+              {!embedded && (
+                <h1 className="text-base font-semibold tracking-tight text-obsidian sm:text-lg">
+                  Quét Tuân Thủ Dữ Liệu Cá Nhân Website &amp; Ứng Dụng
+                </h1>
+              )}
               <div className="flex items-center gap-2 text-xs">
                 {isPaywallLocked ? (
                   <Badge variant="amber">Chế độ Paywall Khách thật</Badge>
@@ -489,7 +501,9 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
       {/* 5-Tab Workspace Navigation */}
       <nav
         aria-label="Khu vực làm việc WebScan 330"
-        className="sticky top-0 z-20 border-b border-hairline bg-surface/95 backdrop-blur-sm"
+        className={`${
+          embedded ? "relative" : "sticky top-0"
+        } z-20 border-b border-hairline bg-surface/95 backdrop-blur-sm`}
       >
         <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-6">
           <div role="tablist" aria-label="Các phân hệ báo cáo" className="flex items-center gap-1">
@@ -536,7 +550,11 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
       </nav>
 
       {/* Main Content Area */}
-      <main id="main-workspace" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <main
+        id="main-workspace"
+        tabIndex={-1}
+        className={`mx-auto max-w-6xl ${embedded ? "py-0" : "px-4 py-6 sm:px-6"}`}
+      >
         {activeTab === "cockpit" ? (
           <div role="tabpanel" id="panel-cockpit" aria-labelledby="tab-cockpit">
             <RiskCockpitTab
@@ -602,16 +620,18 @@ export function WebScanWorkspace({ initialReport }: WebScanWorkspaceProps) {
         ) : null}
       </main>
 
-      <footer className="mt-10 border-t border-hairline bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-obsidian-subtle sm:px-6">
-          <span>
-            WebScan 330 · Hệ thống Đánh giá Kỹ thuật Tuân thủ Luật 91/2025/QH15, NĐ 356/2025 &amp; NĐ 330/2026
-          </span>
-          <span className="font-mono">
-            Kết quả dùng cho rà soát kỹ thuật &amp; đối chiếu nội bộ
-          </span>
-        </div>
-      </footer>
+      {!embedded && (
+        <footer className="mt-10 border-t border-hairline bg-surface">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-obsidian-subtle sm:px-6">
+            <span>
+              WebScan 330 · Hệ thống Đánh giá Kỹ thuật Tuân thủ Luật 91/2025/QH15, NĐ 356/2025 &amp; NĐ 330/2026
+            </span>
+            <span className="font-mono">
+              Kết quả dùng cho rà soát kỹ thuật &amp; đối chiếu nội bộ
+            </span>
+          </div>
+        </footer>
+      )}
 
       <PitchModeModal
         open={pitchModalOpen}

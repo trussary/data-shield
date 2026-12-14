@@ -9,6 +9,11 @@ import {
 } from "@/lib/vn-pii-masker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
+import {
+  PiiShieldProxyWorkspace,
+  type PiiShieldTab,
+} from "@/features/pii-shield/components/PiiShieldProxyWorkspace";
 import {
   ArrowRightLeft,
   Check,
@@ -23,16 +28,19 @@ interface PiiShieldModuleProps {
   evaluation: ComplianceEvaluation;
   onSyncMeasureToDpia: (measure: string) => void;
   onNotify?: (msg: string) => void;
+  statusBadges?: React.ReactNode;
 }
 
 export function PiiShieldModule({
   evaluation,
   onSyncMeasureToDpia,
   onNotify,
+  statusBadges,
 }: PiiShieldModuleProps) {
   const [rawPrompt, setRawPrompt] = useState(SAMPLE_AI_PROMPT_VN);
   const [copied, setCopied] = useState(false);
   const [showRehydrated, setShowRehydrated] = useState(false);
+  const [tab, setTab] = useState<"overview" | PiiShieldTab>("overview");
 
   const aiVendors = evaluation.crossBorderVendors.filter((v) => v.category === "ai");
   const masked = useMemo(() => maskVietnamesePii(rawPrompt), [rawPrompt]);
@@ -66,50 +74,58 @@ export function PiiShieldModule({
     aiVendors.length > 0 ? aiVendors.map((v) => v.shortName).join(", ") : "OpenAI / Claude / Gemini";
 
   return (
-    <div className="space-y-4">
-      {/* ---------------------------------------------------------------- */}
-      {/* Summary                                                           */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "PII phát hiện",
-            value: `${masked.totalCount}`,
-            meta: "Trong nội dung hiện tại",
-            alert: masked.totalCount > 0,
-          },
-          {
-            label: "Nhạy cảm",
-            value: `${masked.sensitiveCount}`,
-            meta: "CCCD, STK, SĐT…",
-            alert: masked.sensitiveCount > 0,
-          },
-          {
-            label: "Token lưu nội địa",
-            value: `${masked.entities.length}`,
-            meta: "Không gửi ra nước ngoài",
-            ok: true,
-          },
-          {
-            label: "Đích AI xuyên biên giới",
-            value: `${aiVendors.length}`,
-            meta: vendorLabel,
-            ok: aiVendors.length === 0,
-          },
-        ].map((item) => (
-          <div key={item.label} className="ds-panel px-3.5 py-3">
-            <div className="text-[10.5px] font-medium text-[#94A3B8]">{item.label}</div>
-            <div
-              className={`ds-num mt-1 text-[17px] font-semibold leading-none ${
-                item.alert ? "text-[#E11D48]" : "text-[#0B1220]"
-              }`}
-            >
-              {item.value}
-            </div>
-            <div className="mt-1.5 truncate text-[10.5px] text-[#5B6B84]">{item.meta}</div>
-          </div>
-        ))}
-      </div>
+    <ModuleWorkspaceShell
+      moduleId="pii"
+      statusBadges={statusBadges}
+      tabAriaLabel="Các màn hình PII Shield"
+      tabs={[
+        { id: "overview", label: "Tổng quan" },
+        { id: "firewall", label: "AI Firewall" },
+        { id: "files", label: "Quét file" },
+        { id: "dlp", label: "DLP Console" },
+        { id: "gateway", label: "API Gateway" },
+        { id: "compliance", label: "Hồ sơ NĐ 356" },
+        { id: "pricing", label: "Giá & VietQR" },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      metrics={
+        tab === "overview"
+          ? [
+              {
+                label: "PII phát hiện",
+                value: `${masked.totalCount}`,
+                meta: "Trong nội dung hiện tại",
+                alert: masked.totalCount > 0,
+                ok: masked.totalCount === 0,
+              },
+              {
+                label: "Nhạy cảm",
+                value: `${masked.sensitiveCount}`,
+                meta: "CCCD, STK, SĐT…",
+                alert: masked.sensitiveCount > 0,
+                ok: masked.sensitiveCount === 0,
+              },
+              {
+                label: "Token lưu nội địa",
+                value: `${masked.entities.length}`,
+                meta: "Không gửi ra nước ngoài",
+                ok: true,
+              },
+              {
+                label: "Đích AI xuyên biên giới",
+                value: `${aiVendors.length}`,
+                meta: vendorLabel,
+                ok: aiVendors.length === 0,
+              },
+            ]
+          : undefined
+      }
+    >
+      {tab !== "overview" ? (
+        <PiiShieldProxyWorkspace embedded activeTab={tab} onTabChange={setTab} />
+      ) : (
+      <>
 
       {/* ---------------------------------------------------------------- */}
       {/* Playground                                                        */}
@@ -265,6 +281,8 @@ export function PiiShieldModule({
           </div>
         </section>
       </div>
-    </div>
+      </>
+      )}
+    </ModuleWorkspaceShell>
   );
 }

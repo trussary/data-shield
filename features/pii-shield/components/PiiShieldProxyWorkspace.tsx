@@ -24,10 +24,27 @@ import {
   type PricingTier,
 } from "@/features/pii-shield/components/PricingAndVietQR";
 
-type ActiveTab = "firewall" | "files" | "dlp" | "gateway" | "compliance";
+type ActiveTab = "firewall" | "files" | "dlp" | "gateway" | "compliance" | "pricing";
 
-export function PiiShieldProxyWorkspace() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("firewall");
+export type PiiShieldTab = ActiveTab;
+
+interface PiiShieldProxyWorkspaceProps {
+  embedded?: boolean;
+  activeTab?: ActiveTab;
+  onTabChange?: (tab: ActiveTab) => void;
+}
+
+export function PiiShieldProxyWorkspace({
+  embedded = false,
+  activeTab: controlledTab,
+  onTabChange,
+}: PiiShieldProxyWorkspaceProps = {}) {
+  const [internalTab, setInternalTab] = useState<ActiveTab>("firewall");
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (tab: ActiveTab) => {
+    setInternalTab(tab);
+    onTabChange?.(tab);
+  };
   const [paywallPreview, setPaywallPreview] = useState<boolean>(false);
   const [activeLicenseTier, setActiveLicenseTier] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState<boolean>(false);
@@ -58,6 +75,106 @@ export function PiiShieldProxyWorkspace() {
     setCheckoutCycle(cycle);
     setQrDialogOpen(true);
   };
+
+  const mainContent = (
+    <>
+      {activeTab === "firewall" && (
+        <XRayPlayground
+          paywallPreview={paywallPreview}
+          onOpenPricing={() => openCheckout(PRICING_TIERS[1], "monthly")}
+          onTelemetryUpdate={handleTelemetryUpdate}
+        />
+      )}
+
+      {activeTab === "files" && <FileSanitizerTab />}
+
+      {activeTab === "dlp" && <DlpExtensionConsole />}
+
+      {activeTab === "gateway" && <ApiGatewayTab />}
+
+      {activeTab === "compliance" && <ComplianceHubTab />}
+
+      {activeTab === "pricing" && (
+        <div className="no-print">
+          <PricingCalculatorSection
+            onSelectTierForCheckout={openCheckout}
+            activeLicenseTier={activeLicenseTier}
+          />
+        </div>
+      )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] text-[#475569]">
+            <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              SGN-01 / HAN-01
+            </span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>NĐ 356/2025 &amp; Luật 91/2025</span>
+            <span className="text-[#CBD5E1]">·</span>
+            <span>
+              <strong className="text-emerald-700">
+                {hydrated ? telemetry.maskLatencyMs : "0.34"}ms
+              </strong>
+            </span>
+            <span className="font-semibold text-emerald-700">0B leak</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaywallPreview((v) => !v)}
+              title="Chuyển chế độ Demo / Paywall Preview"
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors cursor-pointer ${
+                paywallPreview
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              {paywallPreview ? (
+                <>
+                  <Lock className="h-3 w-3" />
+                  Paywall
+                </>
+              ) : (
+                <>
+                  <Unlock className="h-3 w-3" />
+                  Demo
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openCheckout(PRICING_TIERS[1], "monthly")}
+              className="flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-2.5 py-1 text-[10.5px] font-semibold text-white transition-colors hover:bg-[#1E293B] cursor-pointer"
+            >
+              <QrCode className="h-3 w-3 text-emerald-400" />
+              VietQR
+            </button>
+          </div>
+        </div>
+
+        {mainContent}
+
+        <VietQrCheckoutDialog
+          open={qrDialogOpen}
+          tier={checkoutTier}
+          billingCycle={checkoutCycle}
+          onClose={() => setQrDialogOpen(false)}
+          onPaymentConfirmed={(tierName) => {
+            setActiveLicenseTier(tierName);
+            setPaywallPreview(false);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col rounded-2xl border border-[#E3E9F2] bg-[#F8FAFC] text-[#0F172A] overflow-hidden">
@@ -214,28 +331,7 @@ export function PiiShieldProxyWorkspace() {
 
       {/* ================= MAIN WORKSPACE ================= */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
-        {activeTab === "firewall" && (
-          <XRayPlayground
-            paywallPreview={paywallPreview}
-            onOpenPricing={() => openCheckout(PRICING_TIERS[1], "monthly")}
-            onTelemetryUpdate={handleTelemetryUpdate}
-          />
-        )}
-
-        {activeTab === "files" && <FileSanitizerTab />}
-
-        {activeTab === "dlp" && <DlpExtensionConsole />}
-
-        {activeTab === "gateway" && <ApiGatewayTab />}
-
-        {activeTab === "compliance" && <ComplianceHubTab />}
-
-        <div className="no-print">
-          <PricingCalculatorSection
-            onSelectTierForCheckout={openCheckout}
-            activeLicenseTier={activeLicenseTier}
-          />
-        </div>
+        {mainContent}
       </main>
 
       {/* ================= MINIMAL FOOTER ================= */}

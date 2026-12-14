@@ -6,6 +6,8 @@ import { analyzeDpaContract, SAMPLE_RISKY_DPA } from "@/lib/dpa-contract-analyze
 import { VENDOR_DPA_URLS } from "@/lib/tech-scanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ModuleWorkspaceShell } from "@/components/modules/ModuleWorkspaceShell";
+import { WorkspaceClient } from "@/features/contract-shield/components/workspace-client";
 import {
   AlertTriangle,
   Check,
@@ -20,15 +22,18 @@ interface DpaContractModuleProps {
   evaluation: ComplianceEvaluation;
   onSyncMeasureToDpia: (measure: string) => void;
   onNotify?: (msg: string) => void;
+  statusBadges?: React.ReactNode;
 }
 
 export function DpaContractModule({
   evaluation,
   onSyncMeasureToDpia,
   onNotify,
+  statusBadges,
 }: DpaContractModuleProps) {
   const [contractText, setContractText] = useState(SAMPLE_RISKY_DPA);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"overview" | "workspace">("overview");
 
   const analysis = useMemo(() => analyzeDpaContract(contractText), [contractText]);
   const trapCount = analysis.findings.filter((f) => f.severity !== "ok").length;
@@ -57,48 +62,53 @@ export function DpaContractModule({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          {
-            label: "Độ an toàn DPA",
-            value: `${analysis.safetyScore}/100`,
-            meta: "Càng cao càng ít bẫy",
-            alert: analysis.safetyScore < 50,
-          },
-          {
-            label: "Điều khoản rủi ro",
-            value: `${trapCount}`,
-            meta: "Cần đàm phán lại",
-            alert: trapCount > 0,
-          },
-          {
-            label: "Đối tác nước ngoài",
-            value: `${evaluation.crossBorderVendors.length}`,
-            meta: "Cần DPA / SCC",
-            alert: evaluation.crossBorderVendors.length > 0,
-          },
-          {
-            label: "Trang DPA chính thức",
-            value: `${dpaVendorLinks.length}`,
-            meta: "Của tech stack đang chọn",
-            ok: true,
-          },
-        ].map((item) => (
-          <div key={item.label} className="ds-panel px-3.5 py-3">
-            <div className="text-[10.5px] font-medium text-[#94A3B8]">{item.label}</div>
-            <div
-              className={`ds-num mt-1 text-[17px] font-semibold leading-none ${
-                item.alert ? "text-[#E11D48]" : "text-[#0B1220]"
-              }`}
-            >
-              {item.value}
-            </div>
-            <div className="mt-1.5 truncate text-[10.5px] text-[#5B6B84]">{item.meta}</div>
-          </div>
-        ))}
-      </div>
+    <ModuleWorkspaceShell
+      moduleId="contract"
+      statusBadges={statusBadges}
+      tabAriaLabel="Các màn hình hợp đồng & DPA"
+      tabs={[
+        { id: "overview", label: "Tổng quan" },
+        { id: "workspace", label: "Bàn làm việc hợp đồng" },
+      ]}
+      activeTab={tab}
+      onTabChange={setTab}
+      metrics={
+        tab === "overview"
+          ? [
+              {
+                label: "Độ an toàn DPA",
+                value: `${analysis.safetyScore}/100`,
+                meta: "Càng cao càng ít bẫy",
+                alert: analysis.safetyScore < 50,
+                ok: analysis.safetyScore >= 80,
+              },
+              {
+                label: "Điều khoản rủi ro",
+                value: `${trapCount}`,
+                meta: "Cần đàm phán lại",
+                alert: trapCount > 0,
+                ok: trapCount === 0,
+              },
+              {
+                label: "Đối tác nước ngoài",
+                value: `${evaluation.crossBorderVendors.length}`,
+                meta: "Cần DPA / SCC",
+                alert: evaluation.crossBorderVendors.length > 0,
+              },
+              {
+                label: "Trang DPA chính thức",
+                value: `${dpaVendorLinks.length}`,
+                meta: "Của tech stack đang chọn",
+                ok: true,
+              },
+            ]
+          : undefined
+      }
+    >
+      {tab === "workspace" ? (
+        <WorkspaceClient embedded />
+      ) : (
+      <>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
         {/* Contract input */}
@@ -260,6 +270,8 @@ export function DpaContractModule({
           </div>
         </section>
       </div>
-    </div>
+      </>
+      )}
+    </ModuleWorkspaceShell>
   );
 }
